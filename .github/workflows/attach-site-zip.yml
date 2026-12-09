@@ -1,0 +1,25 @@
+# Create in your repo (browser) as: .github/workflows/attach-site-zip.yml
+# Trigger: you publish a Release on GitHub. Result: site.zip attached to that release.
+name: Attach site zip to release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write   # lets the workflow upload the zip to the release
+
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Zips the repo's files with index.html at the zip root.
+      # If your site lives in a subfolder (for example "public"), use instead:
+      #   cd public && zip -r ../site.zip .
+      - run: zip -r site.zip . -x ".git/*" ".github/*"
+
+      - run: gh release upload "${{ github.event.release.tag_name }}" site.zip
+        env:
+          GH_TOKEN: ${{ github.token }}
